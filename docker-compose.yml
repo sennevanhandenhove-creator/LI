@@ -1,0 +1,26 @@
+services:
+  umbra:
+    build: .
+    image: umbra-dwm:latest
+    ports:
+      - "8080:8080"
+    environment:
+      DATA_KEY: ${DATA_KEY:-change-me-to-a-long-random-string}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@umbra.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-umbra-admin}
+      DEMO_SEED: ${DEMO_SEED:-true}
+      LIVE_CONNECTORS: ${LIVE_CONNECTORS:-false}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    volumes:
+      - umbra-data:/data
+    restart: unless-stopped
+
+  # Optional Tor SOCKS proxy for the configurable crawler connector.
+  # Start with: docker compose --profile tor up
+  tor:
+    image: dperson/torproxy:latest
+    profiles: ["tor"]
+    restart: unless-stopped
+
+volumes:
+  umbra-data:
