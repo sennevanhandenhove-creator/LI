@@ -118,14 +118,13 @@ function buildCredentials(c: GenContext, count: number, opts: { cookies: boolean
     const n = int(r, 1, 5);
     for (let i = 0; i < n; i++) {
       const emp = pick(r, ORG.employees);
-      const dom = pick(r, ORG.domains);
+      pick(r, ORG.domains);
       const svc = pick(r, ['vpn.northwindfinancial.example', 'sso.northwindfinancial.example', 'mail.northwindfinancial.example', 'portal.nwf-online.example', 'app.okta.com']);
       out.push({
         email: emp.email, username: emp.email.split('@')[0], domain: svc.endsWith('okta.com') ? svc : svc, url: `https://${svc}/login`, password: fakePassword(r),
         hasCookies: opts.cookies && chance(r, 0.8), cookieCount: int(r, 8, 45), stealerFamily: family, machineIp: opts.machineInRange ? `203.0.113.${int(r, 2, 250)}` : randomIp(r),
         country: 'US', os: 'Windows 11 Pro',
       });
-      void dom;
     }
   }
   if (opts.vip) {

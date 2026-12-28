@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { audit } from '../db.js';
 import { ssnToken, normalizeDomain } from '../indicators.js';
 import { csvEscape } from '../reports.js';
-import { escapeRegex, parseJson } from '../util.js';
+import { parseJson } from '../util.js';
 import { actorName, paging, sendCsv, type Ctx } from './util.js';
 
 const INDICATOR_OPS: Record<string, string> = { domain: 'domain', email: 'email', ip: 'ip', hash: 'hash', md5: 'md5', sha1: 'sha1', sha256: 'sha256', iban: 'iban', ssn: 'ssn', bin: 'bin', url: 'url', btc: 'btc', swift: 'swift', onion: 'onion' };
@@ -144,12 +144,11 @@ export function registerSearch(app: FastifyInstance, { db }: Ctx) {
   });
 
   app.get<{ Querystring: Record<string, string> }>('/api/v1/search/export', async (req, reply) => {
-    const { parsed, from, where, p } = build(req.query);
+    const { from, where, p } = build(req.query);
     const rows = db.prepare(`SELECT i.id, i.kind, i.title, i.author, i.url, i.published_at, s.name source_name, s.type source_type FROM ${from} JOIN sources s ON s.id = i.source_id ${where}
       ORDER BY i.published_at DESC LIMIT 10000`).all(...p) as any[];
     audit(db, actorName(req), 'export_search', undefined, { q: req.query.q, count: rows.length });
     if (req.query.format === 'json') return reply.header('content-disposition', 'attachment; filename="umbra-search.json"').send({ query: req.query.q, count: rows.length, results: rows });
-    void parsed;
     const csv = ['id,published_at,kind,source,source_type,author,title,url'].concat(rows.map((r) => [r.id, r.published_at, r.kind, r.source_name, r.source_type, r.author, r.title, r.url].map(csvEscape).join(',')));
     return sendCsv(reply, 'umbra-search.csv', csv.join('\n'));
   });
@@ -198,5 +197,4 @@ ${title.map((l, n) => `<text x="28" y="${72 + n * 24}" fill="#ffffff" font-size=
 <text x="28" y="${Math.max(260, 190 + body.length * 20) - 14}" fill="#5d6175" font-size="11">Rendered text snapshot of the captured listing${i.synthetic ? ' (synthetic demo data)' : ''}. Sensitive values are redacted.</text></svg>`;
     return reply.type('image/svg+xml').header('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'").send(svg);
   });
-  void escapeRegex;
 }

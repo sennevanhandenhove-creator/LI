@@ -3,7 +3,7 @@ import { getSetting, nextNumber, DEFAULT_SETTINGS } from './db.js';
 import { extractIndicators, redactSensitive, type Indicator } from './indicators.js';
 import { buildCandidate, matchAsset, type Candidate, type MatchInput } from './matching.js';
 import type { AssetRow, ItemKind, RawItem, SourceRow } from './types.js';
-import { encrypt, id, nowIso, parseJson, sha256 } from './util.js';
+import { encrypt, id, parseJson, sha256 } from './util.js';
 import { publish } from './events.js';
 import { enqueueAlertNotifications } from './notify/index.js';
 

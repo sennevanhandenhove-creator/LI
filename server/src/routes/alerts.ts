@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { audit } from '../db.js';
 import { requireRole } from '../auth.js';
 import { ALERT_CATEGORIES, ALERT_STATUSES } from '../types.js';
-import { id, nowIso, parseJson, SEVERITIES } from '../util.js';
+import { nowIso, parseJson, SEVERITIES } from '../util.js';
 import { runIdentityAction, type IdentityAction } from '../identity.js';
 import { enqueue, alertPayload, processDeliveries } from '../notify/index.js';
 import { publish } from '../events.js';
@@ -198,5 +198,4 @@ export function registerAlerts(app: FastifyInstance, { db, fetchImpl }: Ctx) {
     statuses: ALERT_STATUSES, severities: SEVERITIES, categories: ALERT_CATEGORIES,
     users: db.prepare('SELECT id, name, email, role FROM users WHERE disabled = 0 ORDER BY name').all(),
   }));
-  void id;
 }

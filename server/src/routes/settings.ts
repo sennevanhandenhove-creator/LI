@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { audit, DEFAULT_SETTINGS, getSetting, setSetting } from '../db.js';
 import { requireRole } from '../auth.js';
-import { CHANNEL_TYPES, maskChannelConfig, mergeChannelConfig, sendTest, enqueue, processDeliveries } from '../notify/index.js';
+import { CHANNEL_TYPES, maskChannelConfig, mergeChannelConfig, sendTest, processDeliveries } from '../notify/index.js';
 import { identitySettings, runIdentityAction } from '../identity.js';
 import { hashPassword, id, nowIso, parseJson, sha256, SEVERITIES } from '../util.js';
 import { actorName, paging, type Ctx } from './util.js';
@@ -148,5 +148,4 @@ export function registerSettings(app: FastifyInstance, { db, fetchImpl }: Ctx) {
     const b = z.object({ email: z.string().email() }).parse(req.body);
     return runIdentityAction(db, b.email, 'lookup', fetchImpl);
   });
-  void enqueue;
 }

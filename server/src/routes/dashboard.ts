@@ -28,7 +28,7 @@ export function registerDashboard(app: FastifyInstance, { db }: Ctx) {
     const byStatus = all('SELECT status name, COUNT(*) value FROM alerts GROUP BY status');
     const bySeverityOpen = all("SELECT severity name, COUNT(*) value FROM alerts WHERE status IN ('new','in_review','escalated') GROUP BY severity");
     const topSources = all(`SELECT s.id, s.name, s.type, COUNT(*) value FROM alerts a JOIN sources s ON s.id = a.source_id WHERE a.created_at >= ? GROUP BY s.id ORDER BY value DESC LIMIT 7`, since);
-    const topAssets = all(`SELECT s.id, s.value, s.type, COUNT(*) value FROM alerts a JOIN assets s ON s.id = a.asset_id WHERE a.created_at >= ? GROUP BY s.id ORDER BY value DESC LIMIT 6`, since);
+    const topAssets = all(`SELECT s.id, s.value AS asset_value, s.type, COUNT(*) AS value FROM alerts a JOIN assets s ON s.id = a.asset_id WHERE a.created_at >= ? GROUP BY s.id ORDER BY value DESC LIMIT 6`, since);
     const latestAlerts = all(`SELECT a.id, a.number, a.title, a.severity, a.category, a.status, a.score, a.created_at, s.name source_name FROM alerts a LEFT JOIN sources s ON s.id = a.source_id
       ORDER BY a.created_at DESC LIMIT 8`);
     const recentRansomware = all(`SELECT group_name, victim, domain, country, sector, discovered_at,

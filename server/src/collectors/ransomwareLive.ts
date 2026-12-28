@@ -17,7 +17,7 @@ export const ransomwareLive: Collector = {
     const base = String(config.baseUrl || 'https://api.ransomware.live/v2').replace(/\/$/, '');
     const res = await ctx.fetch(`${base}/recentvictims`, {
       headers: { accept: 'application/json', 'user-agent': 'umbra-dwm/0.1', ...(config.apiKey ? { 'X-API-KEY': String(config.apiKey) } : {}) },
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(90_000),
     });
     if (!res.ok) throw new Error(`ransomware.live responded HTTP ${res.status}`);
     const data = (await res.json()) as any[];
